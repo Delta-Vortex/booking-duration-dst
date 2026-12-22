@@ -1,0 +1,70 @@
+name: Booking Duration Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  # Must be green: a failure here is a new problem.
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      # No browser is installed: the tests only run code.
+      - name: Run regression tests
+        id: tests
+        run: npm run test:regression
+      - name: Summary
+        if: ${{ !cancelled() && steps.tests.outcome != 'skipped' }}
+        run: cat test-results/summary.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v6
+        if: ${{ !cancelled() && steps.tests.outcome != 'skipped' }}
+        with:
+          name: report-regression
+          path: |
+            playwright-report/
+            test-results/junit.xml
+            test-results/summary.md
+          overwrite: true
+          retention-days: 14
+
+  # Red while the defects in docs/BUG-REPORTS.md are open.
+  known-defects:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Run known-defect tests
+        id: tests
+        run: npm run test:known-defects
+      - name: Summary
+        if: ${{ !cancelled() && steps.tests.outcome != 'skipped' }}
+        run: cat test-results/summary.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v6
+        if: ${{ !cancelled() && steps.tests.outcome != 'skipped' }}
+        with:
+          name: report-known-defects
+          path: |
+            playwright-report/
+            test-results/junit.xml
+            test-results/summary.md
+          overwrite: true
+          retention-days: 14
