@@ -1,6 +1,6 @@
 # Investigation Report - QA-008
 
-Incorrect booking duration during daylight saving transition. Tested on 2026-12-22 with Node.js 22.24.0 on Linux.
+Incorrect booking duration during daylight saving transition. Tested on 2026-12-22 on Linux (Node.js 22.24.0), on Windows 11 and in GitHub Actions.
 
 ## Conclusion
 
@@ -87,7 +87,15 @@ The 40 failures are 20 per version, all with the registered wrong result. No new
 - Without the timezone switch, the tests report an environment problem.
 - A different wrong result from date-fns is reported as a new failure, not as the known defect.
 
-CI: two jobs, `regression` (must be green) and `known-defects` (red while the defects are open).
+**Runs**
+
+| Environment | Regression | Known defects |
+|---|---|---|
+| Linux, Node.js 22.24.0 | 345 passed | 40 failed |
+| Windows 11 | 345 passed | 40 failed |
+| GitHub Actions, ubuntu-latest, Node.js 22, [run #1](https://github.com/Delta-Vortex/booking-duration-dst/actions/runs/51042084306) | 345 passed, job green | 40 failed, job red as expected |
+
+The `known-defects` job stays red while the defects are open.
 
 ## Acceptance criteria
 
