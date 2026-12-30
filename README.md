@@ -52,5 +52,5 @@ Tests of confirmed defects keep their normal assertions and fail while the defec
 
 | Job | Expected result |
 |---|---|
-| `regression` | Green. A failure is a new problem |
+| `regression` | Green. A failure needs investigation: application defect, test defect or environment problem |
 | `known-defects` | Red while documented defects are open |

@@ -11,7 +11,7 @@ permissions:
   contents: read
 
 jobs:
-  # Must be green: a failure here is a new problem.
+  # Must be green: a failure here is unexpected and needs investigation.
   regression:
     runs-on: ubuntu-latest
     timeout-minutes: 10
